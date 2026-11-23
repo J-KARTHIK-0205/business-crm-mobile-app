@@ -63,7 +63,7 @@ class _TasksScreenState extends State<TasksScreen> {
       return 'http://localhost/business_crm_api/api';
     }
 
-    return 'http://10.0.2.2/business_crm_api/api';
+    return 'http://192.168.31.8/business_crm_api/api';
   }
 
   String get apiUrl => '$baseUrl/tasks/index.php';

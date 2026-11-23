@@ -38,7 +38,7 @@ class _OrganizationsScreenState extends State<OrganizationsScreen> {
       return 'http://localhost/business_crm_api/api/organizations/index.php';
     }
 
-    return 'http://10.0.2.2/business_crm_api/api/organizations/index.php';
+    return 'http://192.168.31.8/business_crm_api/api/organizations/index.php';
   }
 
   @override

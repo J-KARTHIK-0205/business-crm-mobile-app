@@ -52,26 +52,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
           .collection('settings')
           .doc('preferences');
 
+  // MATCH THE CUSTOMERS SCREEN THEME
+
   bool get isDark =>
       Theme.of(context).brightness == Brightness.dark;
 
   Color get pageBackground =>
-      isDark ? const Color(0xFF080C09) : const Color(0xFFF5F7FA);
+      Theme.of(context).scaffoldBackgroundColor;
 
   Color get cardBackground =>
-      isDark ? const Color(0xFF121A15) : Colors.white;
+      Theme.of(context).colorScheme.surfaceContainerHighest;
 
   Color get primaryText =>
-      isDark ? Colors.white : const Color(0xFF17211B);
+      Theme.of(context).colorScheme.onSurface;
 
   Color get secondaryText =>
-      isDark ? const Color(0xFF9AA69D) : const Color(0xFF65736A);
+      Theme.of(context).colorScheme.onSurfaceVariant;
 
   Color get borderColor =>
-      isDark ? Colors.white12 : const Color(0xFFE1E8E3);
+      Theme.of(context).colorScheme.outlineVariant;
 
   Color get accentColor =>
-      isDark ? const Color(0xFF69F0AE) : const Color(0xFF00A843);
+      Theme.of(context).colorScheme.primary;
+
+  static const Color emerald = Color(0xFF00C853);
 
   @override
   void initState() {
@@ -80,6 +84,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // LOAD SETTINGS FOR THE CURRENTLY SIGNED-IN USER
+
   Future<void> loadSettings() async {
     try {
       final currentUser = auth.currentUser;
@@ -117,7 +122,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
             currentUser.displayName!.trim().isNotEmpty) {
           userName = currentUser.displayName!.trim();
         } else {
-          userName = currentUser.email?.split('@').first ?? 'User';
+          userName =
+              currentUser.email?.split('@').first ?? 'User';
         }
 
         // Always display the currently authenticated email.
@@ -161,6 +167,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // DISPLAY MESSAGE
+
   void showMessage(String message) {
     if (!mounted) return;
 
@@ -170,6 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // SAVE PROFILE FOR CURRENT USER
+
   Future<void> saveProfile(
     String name,
     String emailAddress,
@@ -208,6 +216,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // SAVE BUSINESS INFORMATION FOR CURRENT USER
+
   Future<void> saveBusiness(
     String name,
     String emailAddress,
@@ -234,6 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   // SAVE NOTIFICATION AND THEME PREFERENCES
   // This is the same document read by main.dart.
+
   Future<void> savePreferences({
     bool? emailValue,
     bool? taskValue,
@@ -293,6 +303,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // EDIT PROFILE DIALOG
+
   void showProfileDialog() {
     final nameController =
         TextEditingController(text: userName);
@@ -389,6 +400,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // EDIT BUSINESS DIALOG
+
   void showBusinessDialog() {
     final nameController =
         TextEditingController(text: businessName);
@@ -460,41 +472,43 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // SECTION TITLE
+
   Widget sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(
-        top: 25,
+        top: 23,
         bottom: 12,
       ),
       child: Text(
         title,
         style: TextStyle(
           color: primaryText,
-          fontSize: 19,
+          fontSize: 18,
           fontWeight: FontWeight.bold,
         ),
       ),
     );
   }
 
-  // SETTINGS CARD
+  // SETTINGS CARD - MATCH CUSTOMERS CARD STYLE
+
   Widget settingsCard({required Widget child}) {
-    return Card(
-      color: cardBackground,
-      elevation: isDark ? 0 : 1,
-      margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(15),
-        side: BorderSide(color: borderColor),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: cardBackground,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: borderColor.withValues(alpha: 0.65),
+        ),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: child,
-      ),
+      padding: const EdgeInsets.all(16),
+      child: child,
     );
   }
 
   // INFORMATION ROW
+
   Widget informationRow(
     IconData icon,
     String title,
@@ -504,18 +518,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
         children: [
-          CircleAvatar(
-            backgroundColor: isDark
-                ? const Color(0xFF183B2A)
-                : Colors.blue.shade50,
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: emerald.withValues(alpha: 0.13),
+              borderRadius: BorderRadius.circular(13),
+            ),
             child: Icon(
               icon,
-              color: isDark
-                  ? const Color(0xFF69F0AE)
-                  : Colors.blue,
+              color: accentColor,
+              size: 20,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -525,12 +541,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   style: TextStyle(
                     color: primaryText,
                     fontWeight: FontWeight.w600,
+                    fontSize: 13,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  subtitle,
-                  style: TextStyle(color: secondaryText),
+                  subtitle.isEmpty ? 'Not provided' : subtitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: secondaryText,
+                    fontSize: 12,
+                  ),
                 ),
               ],
             ),
@@ -541,6 +563,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // NOTIFICATION SWITCH
+
   Widget notificationSwitch(
     String title,
     String subtitle,
@@ -549,22 +572,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ) {
     return SwitchListTile(
       contentPadding: EdgeInsets.zero,
+      activeThumbColor: accentColor,
       title: Text(
         title,
         style: TextStyle(
           color: primaryText,
           fontWeight: FontWeight.w600,
+          fontSize: 14,
         ),
       ),
       subtitle: Text(
         subtitle,
-        style: TextStyle(color: secondaryText),
+        style: TextStyle(
+          color: secondaryText,
+          fontSize: 12,
+        ),
       ),
       value: value,
       onChanged: onChanged,
-      activeThumbColor: accentColor,
     );
   }
+
+  // MAIN SCREEN
 
   @override
   Widget build(BuildContext context) {
@@ -574,322 +603,439 @@ class _SettingsScreenState extends State<SettingsScreen> {
       );
     }
 
+    if (auth.currentUser == null) {
+      return Center(
+        child: Text(
+          'Please log in to view settings.',
+          style: TextStyle(color: primaryText),
+        ),
+      );
+    }
+
     return Container(
       color: pageBackground,
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Settings',
-              style: TextStyle(
-                color: primaryText,
-                fontSize: 27,
-                fontWeight: FontWeight.bold,
+      child: RefreshIndicator(
+        color: emerald,
+        onRefresh: loadSettings,
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(bottom: 25),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Settings',
+                style: TextStyle(
+                  color: primaryText,
+                  fontSize: 25,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
-            ),
 
-            const SizedBox(height: 8),
+              const SizedBox(height: 6),
 
-            Text(
-              'Manage your profile, business and application preferences.',
-              style: TextStyle(color: secondaryText),
-            ),
+              Text(
+                'Manage your profile, business and application preferences.',
+                style: TextStyle(
+                  color: secondaryText,
+                  fontSize: 13,
+                ),
+              ),
 
-            // PROFILE SETTINGS
-            sectionTitle('Profile Settings'),
+              // PROFILE SETTINGS
 
-            settingsCard(
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 32,
-                        backgroundColor: isDark
-                            ? const Color(0xFF183B2A)
-                            : Colors.blue.shade50,
-                        child: Icon(
-                          Icons.person,
-                          size: 35,
-                          color: isDark
-                              ? const Color(0xFF69F0AE)
-                              : Colors.blue,
+              sectionTitle('Profile Settings'),
+
+              settingsCard(
+                child: Column(
+                  children: [
+                    LayoutBuilder(
+                      builder: (context, constraints) {
+                        final compact =
+                            constraints.maxWidth < 340;
+
+                        final avatar = CircleAvatar(
+                          radius: 25,
+                          backgroundColor:
+                              emerald.withValues(alpha: 0.13),
+                          child: Icon(
+                            Icons.person,
+                            size: 27,
+                            color: accentColor,
+                          ),
+                        );
+
+                        final details = Expanded(
+                          child: Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                userName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: primaryText,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                email,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: secondaryText,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                        );
+
+                        final editButton = OutlinedButton.icon(
+                          onPressed: showProfileDialog,
+                          icon: const Icon(
+                            Icons.edit,
+                            size: 15,
+                          ),
+                          label: const Text('Edit'),
+                        );
+
+                        if (compact) {
+                          return Column(
+                            crossAxisAlignment:
+                                CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  avatar,
+                                  const SizedBox(width: 12),
+                                  details,
+                                ],
+                              ),
+                              const SizedBox(height: 10),
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: editButton,
+                              ),
+                            ],
+                          );
+                        }
+
+                        return Row(
+                          children: [
+                            avatar,
+                            const SizedBox(width: 12),
+                            details,
+                            const SizedBox(width: 5),
+                            editButton,
+                          ],
+                        );
+                      },
+                    ),
+
+                    Divider(
+                      height: 28,
+                      color: borderColor,
+                    ),
+
+                    informationRow(
+                      Icons.phone,
+                      'Phone Number',
+                      phone,
+                    ),
+
+                    informationRow(
+                      Icons.email,
+                      'Email Address',
+                      email,
+                    ),
+                  ],
+                ),
+              ),
+
+              // BUSINESS INFORMATION
+
+              sectionTitle('Business Information'),
+
+              settingsCard(
+                child: Column(
+                  children: [
+                    informationRow(
+                      Icons.business,
+                      'Business Name',
+                      businessName,
+                    ),
+
+                    informationRow(
+                      Icons.alternate_email,
+                      'Business Email',
+                      businessEmail,
+                    ),
+
+                    const SizedBox(height: 10),
+
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: OutlinedButton.icon(
+                        onPressed: showBusinessDialog,
+                        icon: const Icon(
+                          Icons.edit,
+                          size: 15,
+                        ),
+                        label: const Text(
+                          'Edit Business Details',
                         ),
                       ),
-                      const SizedBox(width: 15),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              userName,
+                    ),
+                  ],
+                ),
+              ),
+
+              // NOTIFICATION PREFERENCES
+
+              sectionTitle('Notification Preferences'),
+
+              settingsCard(
+                child: Column(
+                  children: [
+                    notificationSwitch(
+                      'Email Notifications',
+                      'Receive updates through email.',
+                      emailNotifications,
+                      (value) {
+                        savePreferences(emailValue: value);
+                      },
+                    ),
+
+                    Divider(color: borderColor),
+
+                    notificationSwitch(
+                      'Task Reminders',
+                      'Get reminders about pending tasks.',
+                      taskReminders,
+                      (value) {
+                        savePreferences(taskValue: value);
+                      },
+                    ),
+
+                    Divider(color: borderColor),
+
+                    notificationSwitch(
+                      'Lead Notifications',
+                      'Receive alerts about new leads.',
+                      leadNotifications,
+                      (value) {
+                        savePreferences(leadValue: value);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+
+              // APPEARANCE
+
+              sectionTitle('Appearance'),
+
+              settingsCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Choose Application Theme',
+                      style: TextStyle(
+                        color: primaryText,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    RadioGroup<String>(
+                      groupValue: selectedTheme,
+                      onChanged: (value) {
+                        if (value != null) {
+                          savePreferences(
+                            themeValue: value,
+                          );
+                        }
+                      },
+                      child: Column(
+                        children: [
+                          RadioListTile<String>(
+                            contentPadding: EdgeInsets.zero,
+                            value: 'Light',
+                            title: Text(
+                              'Light Mode',
                               style: TextStyle(
                                 color: primaryText,
-                                fontSize: 19,
-                                fontWeight: FontWeight.bold,
                               ),
                             ),
-                            const SizedBox(height: 5),
-                            Text(
-                              email,
+                            secondary: Icon(
+                              Icons.light_mode,
+                              color: accentColor,
+                            ),
+                          ),
+
+                          RadioListTile<String>(
+                            contentPadding: EdgeInsets.zero,
+                            value: 'Dark',
+                            title: Text(
+                              'Dark Mode',
                               style: TextStyle(
-                                color: secondaryText,
+                                color: primaryText,
                               ),
                             ),
-                          ],
+                            secondary: Icon(
+                              Icons.dark_mode,
+                              color: accentColor,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // ACCOUNT SETTINGS
+
+              sectionTitle('Account Settings'),
+
+              settingsCard(
+                child: Column(
+                  children: [
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.lock_outline,
+                        color: accentColor,
+                      ),
+                      title: Text(
+                        'Change Password',
+                        style: TextStyle(
+                          color: primaryText,
                         ),
                       ),
-                      OutlinedButton.icon(
-                        onPressed: showProfileDialog,
-                        icon: const Icon(Icons.edit, size: 16),
-                        label: const Text('Edit'),
+                      subtitle: Text(
+                        'Send a password reset link to your email.',
+                        style: TextStyle(
+                          color: secondaryText,
+                          fontSize: 12,
+                        ),
                       ),
-                    ],
-                  ),
-                  Divider(height: 30, color: borderColor),
-                  informationRow(
-                    Icons.phone,
-                    'Phone Number',
-                    phone,
-                  ),
-                  informationRow(
-                    Icons.email,
-                    'Email Address',
-                    email,
-                  ),
-                ],
-              ),
-            ),
+                      trailing: Icon(
+                        Icons.arrow_forward_ios,
+                        size: 15,
+                        color: secondaryText,
+                      ),
+                      onTap: () async {
+                        final currentEmail =
+                            auth.currentUser?.email;
 
-            // BUSINESS INFORMATION
-            sectionTitle('Business Information'),
+                        if (currentEmail == null) {
+                          showMessage(
+                            'No authenticated email found.',
+                          );
+                          return;
+                        }
 
-            settingsCard(
-              child: Column(
-                children: [
-                  informationRow(
-                    Icons.business,
-                    'Business Name',
-                    businessName,
-                  ),
-                  informationRow(
-                    Icons.alternate_email,
-                    'Business Email',
-                    businessEmail,
-                  ),
-                  const SizedBox(height: 10),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton.icon(
-                      onPressed: showBusinessDialog,
-                      icon: const Icon(Icons.edit, size: 16),
-                      label: const Text('Edit Business Details'),
+                        try {
+                          await auth.sendPasswordResetEmail(
+                            email: currentEmail,
+                          );
+
+                          showMessage(
+                            'Password reset link sent to $currentEmail.',
+                          );
+                        } catch (e) {
+                          showMessage(
+                            'Unable to send reset email: $e',
+                          );
+                        }
+                      },
                     ),
-                  ),
-                ],
-              ),
-            ),
 
-            // NOTIFICATION PREFERENCES
-            sectionTitle('Notification Preferences'),
+                    Divider(color: borderColor),
 
-            settingsCard(
-              child: Column(
-                children: [
-                  notificationSwitch(
-                    'Email Notifications',
-                    'Receive updates through email.',
-                    emailNotifications,
-                    (value) {
-                      savePreferences(emailValue: value);
-                    },
-                  ),
-                  Divider(color: borderColor),
-                  notificationSwitch(
-                    'Task Reminders',
-                    'Get reminders about pending tasks.',
-                    taskReminders,
-                    (value) {
-                      savePreferences(taskValue: value);
-                    },
-                  ),
-                  Divider(color: borderColor),
-                  notificationSwitch(
-                    'Lead Notifications',
-                    'Receive alerts about new leads.',
-                    leadNotifications,
-                    (value) {
-                      savePreferences(leadValue: value);
-                    },
-                  ),
-                ],
-              ),
-            ),
-
-            // APPEARANCE
-            sectionTitle('Appearance'),
-
-            settingsCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Choose Application Theme',
-                    style: TextStyle(
-                      color: primaryText,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-
-                  RadioGroup<String>(
-                    groupValue: selectedTheme,
-                    onChanged: (value) {
-                      if (value != null) {
-                        savePreferences(themeValue: value);
-                      }
-                    },
-                    child: Column(
-                      children: [
-                        RadioListTile<String>(
-                          value: 'Light',
-                          title: Text(
-                            'Light Mode',
-                            style: TextStyle(color: primaryText),
-                          ),
-                          secondary: Icon(
-                            Icons.light_mode,
-                            color: accentColor,
-                          ),
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(
+                        Icons.logout,
+                        color: Colors.red,
+                      ),
+                      title: const Text(
+                        'Logout',
+                        style: TextStyle(
+                          color: Colors.red,
                         ),
-                        RadioListTile<String>(
-                          value: 'Dark',
-                          title: Text(
-                            'Dark Mode',
-                            style: TextStyle(color: primaryText),
-                          ),
-                          secondary: Icon(
-                            Icons.dark_mode,
-                            color: accentColor,
-                          ),
+                      ),
+                      subtitle: Text(
+                        'Sign out of your account.',
+                        style: TextStyle(
+                          color: secondaryText,
+                          fontSize: 12,
                         ),
-                      ],
+                      ),
+                      onTap: () async {
+                        try {
+                          await auth.signOut();
+                        } catch (e) {
+                          showMessage(
+                            'Unable to log out: $e',
+                          );
+                        }
+                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // ACCOUNT SETTINGS
-            sectionTitle('Account Settings'),
+              // ABOUT APPLICATION
 
-            settingsCard(
-              child: Column(
-                children: [
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: Icon(
-                      Icons.lock_outline,
-                      color: accentColor,
-                    ),
-                    title: Text(
-                      'Change Password',
-                      style: TextStyle(color: primaryText),
-                    ),
-                    subtitle: Text(
-                      'Send a password reset link to your email.',
-                      style: TextStyle(color: secondaryText),
-                    ),
-                    trailing: Icon(
-                      Icons.arrow_forward_ios,
-                      size: 16,
-                      color: secondaryText,
-                    ),
-                    onTap: () async {
-                      final currentEmail = auth.currentUser?.email;
+              sectionTitle('About Application'),
 
-                      if (currentEmail == null) {
-                        showMessage('No authenticated email found.');
-                        return;
-                      }
+              settingsCard(
+                child: Column(
+                  children: [
+                    informationRow(
+                      Icons.apps,
+                      'Application Name',
+                      'Business CRM',
+                    ),
 
-                      try {
-                        await auth.sendPasswordResetEmail(
-                          email: currentEmail,
-                        );
-                        showMessage(
-                          'Password reset link sent to $currentEmail.',
-                        );
-                      } catch (e) {
-                        showMessage('Unable to send reset email: $e');
-                      }
-                    },
-                  ),
-                  Divider(color: borderColor),
-                  ListTile(
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(
-                      Icons.logout,
-                      color: Colors.red,
+                    informationRow(
+                      Icons.info_outline,
+                      'Version',
+                      '1.0.0',
                     ),
-                    title: const Text(
-                      'Logout',
-                      style: TextStyle(color: Colors.red),
+
+                    informationRow(
+                      Icons.developer_mode,
+                      'Developed Using',
+                      'Flutter & Dart',
                     ),
-                    subtitle: Text(
-                      'Sign out of your account.',
-                      style: TextStyle(color: secondaryText),
-                    ),
-                    onTap: () async {
-                      try {
-                        await auth.signOut();
-                      } catch (e) {
-                        showMessage('Unable to log out: $e');
-                      }
-                    },
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
 
-            // ABOUT APPLICATION
-            sectionTitle('About Application'),
+              const SizedBox(height: 25),
 
-            settingsCard(
-              child: Column(
-                children: [
-                  informationRow(
-                    Icons.apps,
-                    'Application Name',
-                    'Business CRM',
+              Center(
+                child: Text(
+                  'Business CRM © 2026',
+                  style: TextStyle(
+                    color: secondaryText,
+                    fontSize: 12,
                   ),
-                  informationRow(
-                    Icons.info_outline,
-                    'Version',
-                    '1.0.0',
-                  ),
-                  informationRow(
-                    Icons.developer_mode,
-                    'Developed Using',
-                    'Flutter & Dart',
-                  ),
-                ],
+                ),
               ),
-            ),
 
-            const SizedBox(height: 25),
-
-            Center(
-              child: Text(
-                'Business CRM © 2026',
-                style: TextStyle(color: secondaryText),
-              ),
-            ),
-
-            const SizedBox(height: 20),
-          ],
+              const SizedBox(height: 20),
+            ],
+          ),
         ),
       ),
     );

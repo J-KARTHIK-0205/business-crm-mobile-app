@@ -15,9 +15,11 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _emailController =
+      TextEditingController();
 
-  final TextEditingController _passwordController = TextEditingController();
+  final TextEditingController _passwordController =
+      TextEditingController();
 
   final AuthService _authService = AuthService();
 
@@ -38,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // LOGIN - FIREBASE AUTHENTICATION
-
+  // AuthService checks email verification before allowing access.
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -65,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
 
-      // AuthGate automatically opens the Dashboard.
+      // AuthGate automatically opens the dashboard.
     } catch (e) {
       if (!mounted) return;
 
@@ -75,7 +77,7 @@ class _LoginScreenState extends State<LoginScreen> {
         SnackBar(
           content: Text(message),
           backgroundColor: Colors.red.shade700,
-          duration: const Duration(seconds: 5),
+          duration: const Duration(seconds: 6),
         ),
       );
     } finally {
@@ -86,8 +88,6 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
   }
-
-  // COMMON INPUT DECORATION
 
   InputDecoration _inputDecoration({
     required String label,
@@ -127,8 +127,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // EMAIL FIELD
-
   Widget _buildEmailField() {
     return TextFormField(
       controller: _emailController,
@@ -153,8 +151,6 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
   }
-
-  // PASSWORD FIELD
 
   Widget _buildPasswordField() {
     return TextFormField(
@@ -197,8 +193,6 @@ class _LoginScreenState extends State<LoginScreen> {
       },
     );
   }
-
-  // BRAND HEADER
 
   Widget _buildHeader() {
     return Column(
@@ -250,8 +244,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // LOGIN BUTTON
-
   Widget _buildLoginButton() {
     return SizedBox(
       height: 55,
@@ -261,7 +253,8 @@ class _LoginScreenState extends State<LoginScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryGreen,
           foregroundColor: Colors.black,
-          disabledBackgroundColor: primaryGreen.withValues(alpha: 0.5),
+          disabledBackgroundColor:
+              primaryGreen.withValues(alpha: 0.5),
           elevation: 5,
           shadowColor: primaryGreen.withValues(alpha: 0.25),
           shape: RoundedRectangleBorder(
@@ -312,9 +305,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 children: [
                   _buildHeader(),
                   const SizedBox(height: 38),
-
-                  // LOGIN CARD
-
                   Container(
                     padding: const EdgeInsets.all(23),
                     decoration: BoxDecoration(
@@ -377,9 +367,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           const SizedBox(height: 9),
                           _buildPasswordField(),
                           const SizedBox(height: 5),
-
-                          // FORGOT PASSWORD
-
                           Align(
                             alignment: Alignment.centerRight,
                             child: TextButton(
@@ -403,11 +390,43 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 15),
                           _buildLoginButton(),
+                          const SizedBox(height: 20),
+                          Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFF1A241D),
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFF29382E),
+                              ),
+                            ),
+                            child: const Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Icon(
+                                  Icons.mark_email_read_outlined,
+                                  color: secondaryGreen,
+                                  size: 19,
+                                ),
+                                SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(
+                                    'New accounts must verify their email '
+                                    'address before signing in. Check your '
+                                    'inbox for the Firebase verification link.',
+                                    style: TextStyle(
+                                      color: mutedText,
+                                      fontSize: 12,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                           const SizedBox(height: 23),
-
                           Row(
                             children: [
                               Expanded(
@@ -433,9 +452,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
-
                           const SizedBox(height: 12),
-
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
@@ -474,9 +491,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                     ),
                   ),
-
                   const SizedBox(height: 28),
-
                   const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [

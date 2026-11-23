@@ -16,35 +16,34 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   static const green = Color(0xFF00C853);
   static const accent = Color(0xFF69F0AE);
-  static const background = Color(0xFF080C09);
-  static const card = Color(0xFF121A15);
-  static const muted = Color(0xFF9AA69D);
 
+  // Shared Material theme colors, matching Customers screen.
   bool get isDark =>
       Theme.of(context).brightness == Brightness.dark;
 
   Color get pageBackground =>
-      isDark ? background : const Color(0xFFF5F7FA);
+      Theme.of(context).scaffoldBackgroundColor;
 
   Color get cardBackground =>
-      isDark ? card : Colors.white;
+      Theme.of(context).colorScheme.surfaceContainerHighest;
 
   Color get primaryText =>
-      isDark ? Colors.white : const Color(0xFF17211B);
+      Theme.of(context).colorScheme.onSurface;
 
   Color get secondaryText =>
-      isDark ? muted : const Color(0xFF65736A);
+      Theme.of(context).colorScheme.onSurfaceVariant;
 
   Color get borderColor =>
-      isDark
-          ? Colors.white.withValues(alpha: 0.08)
-          : const Color(0xFFE1E8E3);
+      Theme.of(context).colorScheme.outlineVariant;
 
   Color get dividerColor =>
-      isDark ? Colors.white12 : const Color(0xFFE5EAE7);
+      Theme.of(context).dividerColor;
 
   Color get progressBackground =>
-      isDark ? Colors.white12 : const Color(0xFFE5EAE7);
+      Theme.of(context)
+          .colorScheme
+          .outlineVariant
+          .withValues(alpha: 0.45);
 
   bool isLoading = true;
   String? errorMessage;
@@ -59,7 +58,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
       return 'http://localhost/business_crm_api/api';
     }
 
-    return 'http://10.0.2.2/business_crm_api/api';
+    return 'http://192.168.31.8/business_crm_api/api';
   }
 
   Map<String, String> get endpoints => {
@@ -75,9 +74,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     loadReports();
   }
 
-  // -----------------------------------------------------
   // AUTHENTICATION HEADERS
-  // -----------------------------------------------------
 
   Future<Map<String, String>> getHeaders() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -101,17 +98,13 @@ class _ReportsScreenState extends State<ReportsScreen> {
     };
   }
 
-  // -----------------------------------------------------
   // NORMALIZE STATUS VALUES
-  // -----------------------------------------------------
 
   String normalizeStatus(dynamic value) {
     return value?.toString().trim().toLowerCase() ?? '';
   }
 
-  // -----------------------------------------------------
   // FETCH API RECORDS
-  // -----------------------------------------------------
 
   Future<List<Map<String, dynamic>>> fetchRecords(
     String url,
@@ -163,9 +156,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
         .toList();
   }
 
-  // -----------------------------------------------------
   // LOAD ALL REPORT DATA
-  // -----------------------------------------------------
 
   Future<void> loadReports() async {
     if (FirebaseAuth.instance.currentUser == null) {
@@ -218,9 +209,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }
   }
 
-  // -----------------------------------------------------
   // LEAD STATISTICS
-  // -----------------------------------------------------
 
   int leadCount(String status) {
     return leads.where((lead) {
@@ -229,9 +218,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     }).length;
   }
 
-  // -----------------------------------------------------
   // TASK STATISTICS
-  // -----------------------------------------------------
 
   int taskCount(String status) {
     return tasks.where((task) {
@@ -252,9 +239,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     return completedTasks / tasks.length;
   }
 
-  // -----------------------------------------------------
   // STATISTICS CARD
-  // -----------------------------------------------------
 
   Widget buildStatCard(
     String title,
@@ -263,31 +248,37 @@ class _ReportsScreenState extends State<ReportsScreen> {
     Color color,
   ) {
     return Container(
-      padding: const EdgeInsets.all(17),
+      constraints: const BoxConstraints(minHeight: 145),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: cardBackground,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(color: borderColor),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           CircleAvatar(
+            radius: 19,
             backgroundColor: color.withValues(alpha: 0.13),
-            child: Icon(icon, color: color),
+            child: Icon(icon, color: color, size: 21),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 12),
           Text(
             value,
             style: TextStyle(
               color: primaryText,
-              fontSize: 26,
+              fontSize: 25,
               fontWeight: FontWeight.bold,
             ),
           ),
           const SizedBox(height: 5),
           Text(
             title,
+            softWrap: true,
+            maxLines: 2,
+            overflow: TextOverflow.visible,
             style: TextStyle(
               color: secondaryText,
               fontSize: 12,
@@ -312,9 +303,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  // -----------------------------------------------------
   // LEAD STATUS ANALYSIS
-  // -----------------------------------------------------
 
   Widget buildProgressItem(
     String title,
@@ -411,9 +400,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  // -----------------------------------------------------
   // TASK COMPLETION ANALYSIS
-  // -----------------------------------------------------
 
   Widget buildTaskChart() {
     final percentage = (completionRate * 100).round();
@@ -521,9 +508,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  // -----------------------------------------------------
   // BUSINESS SUMMARY
-  // -----------------------------------------------------
 
   Widget summaryRow(
     String title,
@@ -620,9 +605,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     );
   }
 
-  // -----------------------------------------------------
   // MAIN SCREEN
-  // -----------------------------------------------------
 
   @override
   Widget build(BuildContext context) {
@@ -680,124 +663,149 @@ class _ReportsScreenState extends State<ReportsScreen> {
       child: RefreshIndicator(
         color: green,
         onRefresh: loadReports,
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 25),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Reports & Analytics',
-                style: TextStyle(
-                  color: primaryText,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
+        child: LayoutBuilder(
+          builder: (context, screenConstraints) {
+            return SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.only(
+                left: 16,
+                right: 16,
+                top: 18,
+                bottom: 30,
               ),
-              const SizedBox(height: 7),
-              Text(
-                'Monitor your business performance and activities.',
-                style: TextStyle(
-                  color: secondaryText,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 22),
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      'Overview',
-                      style: TextStyle(
-                        color: primaryText,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 18,
+                  Text(
+                    'Reports & Analytics',
+                    style: TextStyle(
+                      color: primaryText,
+                      fontSize: 25,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 7),
+                  Text(
+                    'Monitor your business performance and activities.',
+                    style: TextStyle(
+                      color: secondaryText,
+                      fontSize: 13,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Overview',
+                          style: TextStyle(
+                            color: primaryText,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 18,
+                          ),
+                        ),
                       ),
-                    ),
+                      IconButton(
+                        tooltip: 'Refresh reports',
+                        onPressed: loadReports,
+                        icon: Icon(
+                          Icons.refresh,
+                          color: isDark ? accent : green,
+                        ),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    tooltip: 'Refresh reports',
-                    onPressed: loadReports,
-                    icon: Icon(
-                      Icons.refresh,
-                      color: isDark ? accent : green,
-                    ),
+                  const SizedBox(height: 10),
+
+                  // RESPONSIVE STATISTICS CARDS
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final width = constraints.maxWidth;
+
+                      final columns = width >= 850
+                          ? 4
+                          : width >= 560
+                              ? 3
+                              : 2;
+
+                      final aspectRatio = width < 400
+                          ? 0.95
+                          : width < 560
+                              ? 1.05
+                              : width < 850
+                                  ? 1.15
+                                  : 1.25;
+
+                      return GridView.count(
+                        crossAxisCount: columns,
+                        crossAxisSpacing: 12,
+                        mainAxisSpacing: 12,
+                        shrinkWrap: true,
+                        physics:
+                            const NeverScrollableScrollPhysics(),
+                        childAspectRatio: aspectRatio,
+                        children: [
+                          buildStatCard(
+                            'Customers',
+                            '${customers.length}',
+                            Icons.people_outline,
+                            Colors.blue,
+                          ),
+                          buildStatCard(
+                            'Leads',
+                            '${leads.length}',
+                            Icons.person_search,
+                            Colors.orange,
+                          ),
+                          buildStatCard(
+                            'Organizations',
+                            '${organizations.length}',
+                            Icons.business_outlined,
+                            Colors.purple,
+                          ),
+                          buildStatCard(
+                            'Tasks',
+                            '${tasks.length}',
+                            Icons.task_alt,
+                            green,
+                          ),
+                        ],
+                      );
+                    },
                   ),
+
+                  const SizedBox(height: 22),
+
+                  // ANALYSIS SECTIONS
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      if (constraints.maxWidth > 850) {
+                        return Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(child: buildLeadChart()),
+                            const SizedBox(width: 15),
+                            Expanded(child: buildTaskChart()),
+                          ],
+                        );
+                      }
+
+                      return Column(
+                        children: [
+                          buildLeadChart(),
+                          const SizedBox(height: 16),
+                          buildTaskChart(),
+                        ],
+                      );
+                    },
+                  ),
+
+                  const SizedBox(height: 18),
+                  buildBusinessSummary(),
                 ],
               ),
-              const SizedBox(height: 10),
-
-              // Statistics cards.
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final columns =
-                      constraints.maxWidth > 850 ? 4 : 2;
-
-                  return GridView.count(
-                    crossAxisCount: columns,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    childAspectRatio: 1.35,
-                    children: [
-                      buildStatCard(
-                        'Customers',
-                        '${customers.length}',
-                        Icons.people_outline,
-                        Colors.blue,
-                      ),
-                      buildStatCard(
-                        'Leads',
-                        '${leads.length}',
-                        Icons.person_search,
-                        Colors.orange,
-                      ),
-                      buildStatCard(
-                        'Organizations',
-                        '${organizations.length}',
-                        Icons.business_outlined,
-                        Colors.purple,
-                      ),
-                      buildStatCard(
-                        'Tasks',
-                        '${tasks.length}',
-                        Icons.task_alt,
-                        green,
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 22),
-
-              // Analysis sections.
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  if (constraints.maxWidth > 850) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(child: buildLeadChart()),
-                        const SizedBox(width: 15),
-                        Expanded(child: buildTaskChart()),
-                      ],
-                    );
-                  }
-
-                  return Column(
-                    children: [
-                      buildLeadChart(),
-                      const SizedBox(height: 16),
-                      buildTaskChart(),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 18),
-              buildBusinessSummary(),
-            ],
-          ),
+            );
+          },
         ),
       ),
     );

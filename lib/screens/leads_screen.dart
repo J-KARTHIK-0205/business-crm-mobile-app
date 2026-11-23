@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -64,7 +63,7 @@ class _LeadsScreenState extends State<LeadsScreen> {
       : const Color(0xFF087A3D);
 
   static const String webApiBase = 'http://localhost/business_crm_api';
-  static const String androidApiBase = 'http://10.0.2.2/business_crm_api';
+  static const String androidApiBase = 'http://192.168.31.8/business_crm_api';
 
   String get apiBase {
     if (kIsWeb) return webApiBase;
@@ -79,7 +78,6 @@ class _LeadsScreenState extends State<LeadsScreen> {
   String get leadsApiUrl => '$apiBase/api/leads/index.php';
   String get customersApiUrl => '$apiBase/api/customers/index.php';
 
-  // Lead conversion endpoint
   String get convertLeadApiUrl => '$apiBase/api/leads/convert.php';
 
   final TextEditingController searchController = TextEditingController();
@@ -90,7 +88,6 @@ class _LeadsScreenState extends State<LeadsScreen> {
   bool isLoading = true;
   String? loadError;
 
-  // Prevent multiple simultaneous conversion requests.
   final Set<String> convertingLeadIds = {};
 
   String searchText = '';
@@ -337,13 +334,11 @@ class _LeadsScreenState extends State<LeadsScreen> {
     final leadName = (lead.data['name'] ?? 'this lead').toString();
     final leadStatus = (lead.data['status'] ?? '').toString();
 
-    // Only Qualified leads can be converted.
     if (leadStatus.toLowerCase() != 'qualified') {
       showMessage('Only Qualified leads can be converted.');
       return;
     }
 
-    // Do not convert an already linked lead.
     final existingCustomerId = lead.data['customerId'];
 
     if (existingCustomerId != null &&
@@ -356,7 +351,6 @@ class _LeadsScreenState extends State<LeadsScreen> {
       return;
     }
 
-    // Ask for confirmation.
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -419,7 +413,6 @@ class _LeadsScreenState extends State<LeadsScreen> {
       final result = decodeResponse(response);
       final responseData = result['data'];
 
-      // Refresh both leads and customers after successful conversion.
       await loadScreenData();
 
       if (!mounted) return;
@@ -656,8 +649,7 @@ class _LeadsScreenState extends State<LeadsScreen> {
       ),
     );
   }
-
-  // =====================================================
+    // =====================================================
   // COLORS AND SMALL UI HELPERS
   // =====================================================
 
@@ -885,16 +877,19 @@ class _LeadsScreenState extends State<LeadsScreen> {
                     ],
                     if (status.toLowerCase() == 'converted' || hasCustomer) ...[
                       const SizedBox(height: 10),
-                      Row(
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 6,
+                        runSpacing: 4,
                         children: [
                           Icon(
                             Icons.check_circle,
                             color: emeraldLight,
                             size: 17,
                           ),
-                          const SizedBox(width: 6),
                           Text(
                             'Customer conversion completed',
+                            softWrap: true,
                             style: TextStyle(
                               color: emeraldLight,
                               fontSize: 12,
@@ -1047,8 +1042,7 @@ class _LeadsScreenState extends State<LeadsScreen> {
   int countStatus(String status) {
     return leads.where((lead) => lead.data['status'] == status).length;
   }
-
-  // =====================================================
+    // =====================================================
   // MAIN BUILD
   // =====================================================
 

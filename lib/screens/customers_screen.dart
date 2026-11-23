@@ -86,7 +86,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
   // API URL
   String get apiUrl {
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
-      return 'http://10.0.2.2/business_crm_api/api/customers/index.php';
+      return 'http://192.168.31.8/business_crm_api/api/customers/index.php';
     }
 
     return 'http://localhost/business_crm_api/api/customers/index.php';
