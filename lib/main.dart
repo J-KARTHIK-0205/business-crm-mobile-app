@@ -82,7 +82,7 @@ class BusinessCRM extends StatelessWidget {
   Widget _buildMaterialApp(bool isDarkMode) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Business CRM',
+      title: 'NEXORA',
 
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -282,11 +282,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
             foregroundColor: theme.colorScheme.onSurface,
             elevation: 0,
 
-            title: const Text(
-              'Business CRM',
-              style: TextStyle(
-                fontWeight: FontWeight.bold,
-              ),
+            // NEXORA LOGO + ELECTRIC BLUE BRAND NAME
+            title: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.asset(
+                    'assets/images/nexora_logo.png',
+                    width: 42,
+                    height: 42,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.centerLeft,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const SizedBox(
+                        width: 42,
+                        height: 42,
+                        child: Icon(
+                          Icons.business_center_rounded,
+                          color: Color(0xFF60A5FA),
+                          size: 32,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+
+                const SizedBox(width: 10),
+
+                const Text(
+                  'NEXORA',
+                  style: TextStyle(
+                    color: Color(0xFF60A5FA),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 21,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+              ],
             ),
 
             actions: [
@@ -305,12 +338,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(width: 10),
 
-              CircleAvatar(
-                backgroundColor:
-                    theme.colorScheme.primaryContainer,
-                child: Icon(
-                  Icons.person,
-                  color: theme.colorScheme.onPrimaryContainer,
+              // UPDATED PROFILE BUTTON
+              IconButton(
+                tooltip: 'Open Profile',
+                onPressed: () {
+                  selectPage(6);
+                },
+                icon: CircleAvatar(
+                  backgroundColor:
+                      theme.colorScheme.primaryContainer,
+                  child: Icon(
+                    Icons.person,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
                 ),
               ),
 

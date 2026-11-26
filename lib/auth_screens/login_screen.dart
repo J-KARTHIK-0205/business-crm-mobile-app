@@ -40,7 +40,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   // LOGIN - FIREBASE AUTHENTICATION
-  // AuthService checks email verification before allowing access.
+  // AuthService continues to check email verification.
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) {
       return;
@@ -223,7 +223,7 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 20),
         const Text(
-          'BUSINESS CRM',
+          'NEXORA',
           style: TextStyle(
             color: Colors.white,
             fontSize: 25,
@@ -392,40 +392,10 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 15),
                           _buildLoginButton(),
-                          const SizedBox(height: 20),
-                          Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: const Color(0xFF1A241D),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: const Color(0xFF29382E),
-                              ),
-                            ),
-                            child: const Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Icon(
-                                  Icons.mark_email_read_outlined,
-                                  color: secondaryGreen,
-                                  size: 19,
-                                ),
-                                SizedBox(width: 10),
-                                Expanded(
-                                  child: Text(
-                                    'New accounts must verify their email '
-                                    'address before signing in. Check your '
-                                    'inbox for the Firebase verification link.',
-                                    style: TextStyle(
-                                      color: mutedText,
-                                      fontSize: 12,
-                                      height: 1.4,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+
+                          // Email verification information box removed.
+                          // Firebase email verification remains in AuthService.
+
                           const SizedBox(height: 23),
                           Row(
                             children: [
