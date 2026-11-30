@@ -1,3 +1,4 @@
+
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -77,7 +78,6 @@ class _LeadsScreenState extends State<LeadsScreen> {
 
   String get leadsApiUrl => '$apiBase/api/leads/index.php';
   String get customersApiUrl => '$apiBase/api/customers/index.php';
-
   String get convertLeadApiUrl => '$apiBase/api/leads/convert.php';
 
   final TextEditingController searchController = TextEditingController();
@@ -228,6 +228,7 @@ class _LeadsScreenState extends State<LeadsScreen> {
         .toList();
   }
 
+  // UPDATED: Fetch each list separately to preserve its correct type.
   Future<void> loadScreenData() async {
     if (currentUser == null) {
       if (!mounted) return;
@@ -247,13 +248,15 @@ class _LeadsScreenState extends State<LeadsScreen> {
     }
 
     try {
-      final results = await Future.wait([fetchLeads(), fetchCustomers()]);
+      // Each API response is stored in its correct typed variable.
+      final List<LeadRecord> loadedLeads = await fetchLeads();
+      final List<Customer> loadedCustomers = await fetchCustomers();
 
       if (!mounted) return;
 
       setState(() {
-        leads = results[0] as List<LeadRecord>;
-        customers = results[1] as List<Customer>;
+        leads = loadedLeads;
+        customers = loadedCustomers;
         isLoading = false;
       });
     } catch (error) {
@@ -649,7 +652,8 @@ class _LeadsScreenState extends State<LeadsScreen> {
       ),
     );
   }
-    // =====================================================
+
+  // =====================================================
   // COLORS AND SMALL UI HELPERS
   // =====================================================
 
@@ -1042,7 +1046,8 @@ class _LeadsScreenState extends State<LeadsScreen> {
   int countStatus(String status) {
     return leads.where((lead) => lead.data['status'] == status).length;
   }
-    // =====================================================
+
+  // =====================================================
   // MAIN BUILD
   // =====================================================
 
@@ -1419,9 +1424,7 @@ class _LeadDialogState extends State<_LeadDialog> {
 
   Future<void> saveLead() async {
     if (nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(
+      ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Lead name is required.')),
       );
       return;

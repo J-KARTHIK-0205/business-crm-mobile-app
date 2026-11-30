@@ -133,7 +133,6 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   int selectedIndex = 0;
 
-  // Organizations added between Customers and Leads.
   final List<String> menuTitles = [
     'Dashboard',
     'Customers',
@@ -217,40 +216,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
         const SizedBox(height: 20),
 
         for (int i = 0; i < menuTitles.length; i++)
-          ListTile(
-            leading: Icon(
-              menuIcons[i],
-              color: selectedIndex == i
-                  ? primaryColor
-                  : theme.colorScheme.onSurfaceVariant,
-            ),
-
-            title: Text(
-              menuTitles[i],
-              style: TextStyle(
+          // FIX: Give each ListTile its own Material surface.
+          // This prevents the ColoredBox/ListTile assertion.
+          Material(
+            color: Colors.transparent,
+            child: ListTile(
+              leading: Icon(
+                menuIcons[i],
                 color: selectedIndex == i
                     ? primaryColor
-                    : theme.colorScheme.onSurface,
-                fontWeight: selectedIndex == i
-                    ? FontWeight.bold
-                    : FontWeight.normal,
+                    : theme.colorScheme.onSurfaceVariant,
               ),
+
+              title: Text(
+                menuTitles[i],
+                style: TextStyle(
+                  color: selectedIndex == i
+                      ? primaryColor
+                      : theme.colorScheme.onSurface,
+                  fontWeight: selectedIndex == i
+                      ? FontWeight.bold
+                      : FontWeight.normal,
+                ),
+              ),
+
+              selected: selectedIndex == i,
+
+              selectedTileColor:
+                  theme.colorScheme.primaryContainer.withValues(
+                alpha: 0.35,
+              ),
+
+              onTap: () {
+                selectPage(i);
+
+                if (closeDrawer) {
+                  Navigator.pop(context);
+                }
+              },
             ),
-
-            selected: selectedIndex == i,
-
-            selectedTileColor:
-                theme.colorScheme.primaryContainer.withValues(
-              alpha: 0.35,
-            ),
-
-            onTap: () {
-              selectPage(i);
-
-              if (closeDrawer) {
-                Navigator.pop(context);
-              }
-            },
           ),
       ],
     );
@@ -282,7 +286,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
             foregroundColor: theme.colorScheme.onSurface,
             elevation: 0,
 
-            // NEXORA LOGO + ELECTRIC BLUE BRAND NAME
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -338,7 +341,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               const SizedBox(width: 10),
 
-              // UPDATED PROFILE BUTTON
               IconButton(
                 tooltip: 'Open Profile',
                 onPressed: () {

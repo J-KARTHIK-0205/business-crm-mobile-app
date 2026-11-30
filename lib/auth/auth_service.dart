@@ -10,7 +10,6 @@ class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // AuthGate watches this while a new account is being created.
   static final ValueNotifier<bool> registrationInProgress =
       ValueNotifier<bool>(false);
 
@@ -18,7 +17,6 @@ class AuthService {
 
   Stream<User?> get authStateChanges => _auth.authStateChanges();
 
-  // PHP API base URL. Keep your current local configuration.
   String get _apiBaseUrl {
     if (kIsWeb) {
       return 'http://localhost/business_crm_api';
@@ -31,7 +29,7 @@ class AuthService {
     return 'http://localhost/business_crm_api';
   }
 
-  // Get a fresh Firebase ID token.
+  // Generate a fresh Firebase ID token.
   Future<String> getFreshIdToken() async {
     final user = _auth.currentUser;
 
@@ -44,6 +42,9 @@ class AuthService {
     if (idToken == null || idToken.isEmpty) {
       throw Exception('Unable to generate Firebase ID token.');
     }
+
+    debugPrint('FIREBASE TOKEN STATUS: Generated successfully.');
+    debugPrint('FIREBASE TOKEN LENGTH: ${idToken.length}');
 
     return idToken;
   }
@@ -100,9 +101,58 @@ class AuthService {
     }
   }
 
+  // TEMPORARY: Test authenticated Customers API access.
+  // Only status and customer count are printed.
+  Future<void> testCustomersApi({
+    String? existingToken,
+  }) async {
+    try {
+      final idToken = existingToken ?? await getFreshIdToken();
+
+      final uri = Uri.parse(
+        '$_apiBaseUrl/api/customers/',
+      );
+
+      final response = await http
+          .get(
+            uri,
+            headers: {
+              'Authorization': 'Bearer $idToken',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(const Duration(seconds: 20));
+
+      debugPrint('CUSTOMERS API HTTP STATUS: ${response.statusCode}');
+
+      final decoded = jsonDecode(response.body);
+
+      if (decoded is! Map<String, dynamic>) {
+        debugPrint('CUSTOMERS API RESULT: Unexpected response format.');
+        return;
+      }
+
+      final success = decoded['success'] == true;
+      debugPrint('CUSTOMERS API SUCCESS: $success');
+
+      if (success && decoded['data'] is List) {
+        final customers = decoded['data'] as List;
+
+        debugPrint(
+          'CUSTOMERS API RECORD COUNT: ${customers.length}',
+        );
+      } else {
+        debugPrint(
+          'CUSTOMERS API MESSAGE: '
+          '${decoded['message'] ?? 'Unknown API error'}',
+        );
+      }
+    } catch (e) {
+      debugPrint('CUSTOMERS API TEST ERROR: $e');
+    }
+  }
+
   // Register a new user without requiring email verification.
-  // Firebase signs the user in automatically during account creation.
-  // We sign them out after saving and synchronizing their account.
   Future<UserCredential> register({
     required String name,
     required String email,
@@ -133,7 +183,6 @@ class AuthService {
         throw Exception('Unable to load registered user.');
       }
 
-      // Save user details in Firestore.
       await _firestore.collection('users').doc(updatedUser.uid).set({
         'uid': updatedUser.uid,
         'name': name.trim(),
@@ -142,28 +191,23 @@ class AuthService {
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
-      // Generate a fresh Firebase ID token.
       final idToken = await updatedUser.getIdToken(true);
 
       if (idToken == null || idToken.isEmpty) {
         throw Exception('Unable to generate Firebase ID token.');
       }
 
-      // Synchronize the account with PHP/MySQL.
       await _syncUserWithBackend(
         updatedUser,
         existingToken: idToken,
       );
 
-      // Registration is complete. Do not keep the user signed in.
       await _auth.signOut();
 
       return credential;
     } on FirebaseAuthException catch (e) {
       throw Exception(_handleAuthError(e));
     } finally {
-      // If an error occurred after Firebase created the account,
-      // make sure the newly created user is also signed out.
       if (createdUser != null && _auth.currentUser != null) {
         try {
           await _auth.signOut();
@@ -172,7 +216,6 @@ class AuthService {
         }
       }
 
-      // AuthGate can now show the Login screen.
       registrationInProgress.value = false;
     }
   }
@@ -194,16 +237,19 @@ class AuthService {
         throw Exception('Login failed. User not found.');
       }
 
-      final idToken = await user.getIdToken(true);
+      final idToken = await getFreshIdToken();
 
-      if (idToken == null || idToken.isEmpty) {
-        throw Exception('Unable to generate Firebase ID token.');
-      }
+      debugPrint('LOGIN SUCCESS: Firebase ID token generated.');
 
       await _syncUserWithBackend(
         user,
         existingToken: idToken,
       );
+
+      debugPrint('PHP USER SYNC: Successful.');
+
+      // Run temporary authenticated Customers API test.
+      await testCustomersApi(existingToken: idToken);
 
       return credential;
     } on FirebaseAuthException catch (e) {
@@ -224,8 +270,7 @@ class AuthService {
     }
   }
 
-  // Kept for compatibility with any existing screens that use it.
-  // Registration and login do not require email verification.
+  // Kept for compatibility with existing screens.
   Future<void> sendEmailVerification() async {
     try {
       final user = _auth.currentUser;
@@ -242,7 +287,7 @@ class AuthService {
     }
   }
 
-  // Kept for compatibility with any existing screens that use it.
+  // Kept for compatibility with existing screens.
   Future<bool> checkEmailVerification() async {
     try {
       final user = _auth.currentUser;
