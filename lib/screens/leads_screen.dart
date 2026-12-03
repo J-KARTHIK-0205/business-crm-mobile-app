@@ -141,6 +141,8 @@ class _LeadsScreenState extends State<LeadsScreen> {
 
     final token = await user.getIdToken(true);
 
+    debugPrint('FIREBASE_ID_TOKEN: $token');
+
     if (token == null || token.isEmpty) {
       throw Exception('Unable to get Firebase authentication token.');
     }

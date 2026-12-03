@@ -39,6 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
+  // FIREBASE REGISTRATION
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -89,33 +90,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
+  // THEME TOGGLE
   Widget _themeToggle(bool isDark) {
-    return Align(
-      alignment: Alignment.centerRight,
-      child: OutlinedButton.icon(
-        onPressed: AppThemeController.toggleTheme,
-        icon: Icon(
-          isDark ? Icons.light_mode : Icons.dark_mode,
-          size: 18,
-        ),
-        label: Text(isDark ? 'Light Mode' : 'Dark Mode'),
-        style: OutlinedButton.styleFrom(
-          foregroundColor: isDark
-              ? const Color(0xFF69F0AE)
-              : const Color(0xFF263238),
-          side: BorderSide(
-            color: isDark
-                ? const Color(0xFF405348)
-                : const Color(0xFFD5DEE8),
-          ),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
+    return IconButton(
+      tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
+      onPressed: AppThemeController.toggleTheme,
+      icon: Icon(
+        isDark ? Icons.light_mode : Icons.dark_mode,
       ),
+      color: isDark
+          ? const Color(0xFF69F0AE)
+          : lightGreen,
     );
   }
 
+  // INPUT DECORATION
   InputDecoration _inputDecoration({
     required String label,
     required IconData icon,
@@ -136,7 +125,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       labelStyle: TextStyle(color: mutedColor),
       prefixIcon: Icon(
         icon,
-        color: isDark ? const Color(0xFF69F0AE) : lightGreen,
+        color: isDark
+            ? const Color(0xFF69F0AE)
+            : lightGreen,
       ),
       suffixIcon: suffix,
       filled: true,
@@ -167,6 +158,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  TextStyle _inputTextStyle(bool isDark) {
+    return TextStyle(
+      color: isDark
+          ? Colors.white
+          : const Color(0xFF263238),
+    );
+  }
+
+  // NAME FIELD
   Widget _buildNameField(bool isDark) {
     return TextFormField(
       controller: _nameController,
@@ -192,6 +192,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // EMAIL FIELD
   Widget _buildEmailField(bool isDark) {
     return TextFormField(
       controller: _emailController,
@@ -218,6 +219,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // PASSWORD FIELD
   Widget _buildPasswordField(bool isDark) {
     final mutedColor =
         isDark ? const Color(0xFF9AA69D) : const Color(0xFF64748B);
@@ -259,6 +261,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // CONFIRM PASSWORD FIELD
   Widget _buildConfirmPasswordField(bool isDark) {
     final mutedColor =
         isDark ? const Color(0xFF9AA69D) : const Color(0xFF64748B);
@@ -304,12 +307,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
-  TextStyle _inputTextStyle(bool isDark) {
-    return TextStyle(
-      color: isDark ? Colors.white : const Color(0xFF263238),
-    );
-  }
-
+  // FIELD LABEL
   Widget _fieldLabel(String label, Color color) {
     return Text(
       label,
@@ -322,6 +320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // HEADER
   Widget _buildHeader(bool isDark) {
     final titleColor =
         isDark ? Colors.white : const Color(0xFF17231D);
@@ -383,21 +382,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // REGISTER BUTTON
   Widget _buildRegisterButton(bool isDark) {
+    final buttonColor = isDark ? darkGreen : lightGreen;
+
     return SizedBox(
       height: 55,
       width: double.infinity,
       child: ElevatedButton(
         onPressed: _isLoading ? null : _register,
         style: ElevatedButton.styleFrom(
-          backgroundColor: isDark ? darkGreen : lightGreen,
+          backgroundColor: buttonColor,
           foregroundColor: Colors.white,
           disabledBackgroundColor:
-              (isDark ? darkGreen : lightGreen)
-                  .withValues(alpha: 0.5),
+              buttonColor.withValues(alpha: 0.5),
           elevation: 5,
-          shadowColor: (isDark ? darkGreen : lightGreen)
-              .withValues(alpha: 0.25),
+          shadowColor: buttonColor.withValues(alpha: 0.25),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(15),
           ),
@@ -429,6 +429,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     );
   }
 
+  // DIVIDER
   Widget _dividerLabel(
     String label,
     bool isDark,
@@ -498,14 +499,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             actions: [
               Padding(
                 padding: const EdgeInsets.only(right: 12),
-                child: IconButton(
-                  tooltip: isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode',
-                  onPressed: AppThemeController.toggleTheme,
-                  icon: Icon(
-                    isDark ? Icons.light_mode : Icons.dark_mode,
-                    color: accent,
-                  ),
-                ),
+                child: _themeToggle(isDark),
               ),
             ],
           ),
@@ -520,8 +514,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   constraints: const BoxConstraints(maxWidth: 430),
                   child: Column(
                     children: [
-                      _themeToggle(isDark),
-                      const SizedBox(height: 20),
                       _buildHeader(isDark),
                       const SizedBox(height: 35),
                       Container(
@@ -567,32 +559,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 ),
                               ),
                               const SizedBox(height: 28),
+
                               _fieldLabel('FULL NAME', accent),
                               const SizedBox(height: 9),
                               _buildNameField(isDark),
+
                               const SizedBox(height: 20),
+
                               _fieldLabel('EMAIL ADDRESS', accent),
                               const SizedBox(height: 9),
                               _buildEmailField(isDark),
+
                               const SizedBox(height: 20),
+
                               _fieldLabel('PASSWORD', accent),
                               const SizedBox(height: 9),
                               _buildPasswordField(isDark),
+
                               const SizedBox(height: 20),
+
                               _fieldLabel('CONFIRM PASSWORD', accent),
                               const SizedBox(height: 9),
                               _buildConfirmPasswordField(isDark),
+
                               const SizedBox(height: 28),
+
                               _buildRegisterButton(isDark),
+
                               const SizedBox(height: 23),
+
                               _dividerLabel(
                                 'ALREADY REGISTERED?',
                                 isDark,
                                 mutedColor,
                               ),
+
                               const SizedBox(height: 12),
+
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.center,
                                 children: [
                                   Flexible(
                                     child: Text(

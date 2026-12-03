@@ -102,15 +102,15 @@ class AuthService {
   }
 
   // TEMPORARY: Test authenticated Customers API access.
-  // Only status and customer count are printed.
   Future<void> testCustomersApi({
     String? existingToken,
   }) async {
     try {
       final idToken = existingToken ?? await getFreshIdToken();
 
+      // Use the same endpoint path as the Customers screen.
       final uri = Uri.parse(
-        '$_apiBaseUrl/api/customers/',
+        '$_apiBaseUrl/api/customers/index.php',
       );
 
       final response = await http
@@ -248,7 +248,6 @@ class AuthService {
 
       debugPrint('PHP USER SYNC: Successful.');
 
-      // Run temporary authenticated Customers API test.
       await testCustomersApi(existingToken: idToken);
 
       return credential;

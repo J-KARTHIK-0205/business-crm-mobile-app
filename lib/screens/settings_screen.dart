@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../theme/app_theme_controller.dart';
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -113,6 +115,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
       if (!mounted) return;
 
+      final savedDarkMode = preferenceData['darkModeEnabled'];
+
+      final loadedTheme = savedDarkMode is bool
+          ? (savedDarkMode ? 'Dark' : 'Light')
+          : (preferenceData['theme'] as String? ?? 'Light');
+
+      final validTheme =
+          loadedTheme == 'Dark' ? 'Dark' : 'Light';
+
       setState(() {
         final savedName = profileData['name'] as String?;
 
@@ -146,15 +157,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
         leadNotifications =
             preferenceData['leadNotifications'] as bool? ?? false;
 
-        final savedDarkMode =
-            preferenceData['darkModeEnabled'];
-
-        selectedTheme = savedDarkMode is bool
-            ? (savedDarkMode ? 'Dark' : 'Light')
-            : (preferenceData['theme'] as String? ?? 'Light');
+        selectedTheme = validTheme;
 
         isLoading = false;
       });
+
+      // Synchronize the application theme with the saved preference.
+      AppThemeController.setThemeMode(
+        validTheme == 'Dark'
+            ? ThemeMode.dark
+            : ThemeMode.light,
+      );
     } catch (e) {
       if (!mounted) return;
 
@@ -242,7 +255,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   // SAVE NOTIFICATION AND THEME PREFERENCES
-  // This is the same document read by main.dart.
+  // Updates the theme immediately and saves the preferences
+  // in the current user's Firestore document.
 
   Future<void> savePreferences({
     bool? emailValue,
@@ -255,6 +269,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final oldLead = leadNotifications;
     final oldTheme = selectedTheme;
 
+    final previousThemeMode = AppThemeController.themeMode.value;
+
+    // Validate the requested theme.
+    if (themeValue != null &&
+        themeValue != 'Light' &&
+        themeValue != 'Dark') {
+      showMessage('Invalid theme selection.');
+      return;
+    }
+
+    final currentUser = auth.currentUser;
+
+    if (currentUser == null) {
+      showMessage('Please sign in again.');
+      return;
+    }
+
+    // Update the settings screen immediately.
     setState(() {
       if (emailValue != null) {
         emailNotifications = emailValue;
@@ -273,6 +305,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
       }
     });
 
+    // Apply the theme immediately throughout the application.
+    if (themeValue != null) {
+      AppThemeController.setThemeMode(
+        themeValue == 'Dark'
+            ? ThemeMode.dark
+            : ThemeMode.light,
+      );
+    }
+
     try {
       await preferencesRef.set({
         'emailNotifications': emailNotifications,
@@ -286,17 +327,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
 
       if (themeValue != null) {
-        showMessage('$themeValue Mode enabled.');
+        showMessage('$themeValue Mode enabled successfully.');
       }
     } catch (e) {
       if (!mounted) return;
 
+      // Restore previous notification and theme preferences.
       setState(() {
         emailNotifications = oldEmail;
         taskReminders = oldTask;
         leadNotifications = oldLead;
         selectedTheme = oldTheme;
       });
+
+      // Restore the previous application theme.
+      if (themeValue != null) {
+        AppThemeController.setThemeMode(previousThemeMode);
+      }
 
       showMessage('Unable to save preferences: $e');
     }

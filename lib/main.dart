@@ -10,6 +10,7 @@ import 'package:http/http.dart' as http;
 
 import 'firebase_options.dart';
 import 'auth/auth_gate.dart';
+import 'theme/app_theme_controller.dart';
 
 import 'screens/customers_screen.dart';
 import 'screens/organizations_screen.dart';
@@ -33,7 +34,7 @@ Future<void> main() async {
 }
 
 // --------------------------------------------------
-// MAIN APPLICATION WITH USER-SPECIFIC THEME
+// MAIN APPLICATION WITH GLOBAL THEME MANAGEMENT
 // --------------------------------------------------
 
 class BusinessCRM extends StatelessWidget {
@@ -41,34 +42,63 @@ class BusinessCRM extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<User?>(
-      stream: FirebaseAuth.instance.authStateChanges(),
-      builder: (context, authSnapshot) {
-        final user = authSnapshot.data;
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: AppThemeController.themeMode,
+      builder: (context, currentThemeMode, child) {
+        return StreamBuilder<User?>(
+          stream: FirebaseAuth.instance.authStateChanges(),
+          builder: (context, authSnapshot) {
+            final user = authSnapshot.data;
 
-        if (user == null) {
-          return _buildMaterialApp(false);
-        }
+            if (user == null) {
+              return _buildMaterialApp(currentThemeMode);
+            }
 
-        final preferencesRef = FirebaseFirestore.instance
-            .collection('users')
-            .doc(user.uid)
-            .collection('settings')
-            .doc('preferences');
+            final preferencesRef = FirebaseFirestore.instance
+                .collection('users')
+                .doc(user.uid)
+                .collection('settings')
+                .doc('preferences');
 
-        return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-          stream: preferencesRef.snapshots(),
-          builder: (context, snapshot) {
-            final preferences =
-                snapshot.data?.data() ?? <String, dynamic>{};
+            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+              stream: preferencesRef.snapshots(),
+              builder: (context, preferencesSnapshot) {
+                ThemeMode effectiveThemeMode = currentThemeMode;
 
-            final savedDarkMode = preferences['darkModeEnabled'];
+                if (preferencesSnapshot.hasData &&
+                    preferencesSnapshot.data!.exists) {
+                  final preferences =
+                      preferencesSnapshot.data!.data() ??
+                          <String, dynamic>{};
 
-            final bool isDarkMode = savedDarkMode is bool
-                ? savedDarkMode
-                : preferences['theme'] == 'Dark';
+                  final savedDarkMode = preferences['darkModeEnabled'];
+                  final savedTheme = preferences['theme'];
 
-            return _buildMaterialApp(isDarkMode);
+                  if (savedDarkMode is bool) {
+                    effectiveThemeMode = savedDarkMode
+                        ? ThemeMode.dark
+                        : ThemeMode.light;
+                  } else if (savedTheme is String) {
+                    effectiveThemeMode = savedTheme.toLowerCase() == 'dark'
+                        ? ThemeMode.dark
+                        : ThemeMode.light;
+                  }
+
+                  if (AppThemeController.themeMode.value !=
+                      effectiveThemeMode) {
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      if (AppThemeController.themeMode.value !=
+                          effectiveThemeMode) {
+                        AppThemeController.themeMode.value =
+                            effectiveThemeMode;
+                      }
+                    });
+                  }
+                }
+
+                return _buildMaterialApp(effectiveThemeMode);
+              },
+            );
           },
         );
       },
@@ -76,14 +106,13 @@ class BusinessCRM extends StatelessWidget {
   }
 
   // --------------------------------------------------
-  // APPLICATION THEMES
+  // MATERIAL APP THEMES
   // --------------------------------------------------
 
-  Widget _buildMaterialApp(bool isDarkMode) {
+  Widget _buildMaterialApp(ThemeMode themeMode) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'NEXORA',
-
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF2563EB),
@@ -96,7 +125,6 @@ class BusinessCRM extends StatelessWidget {
           elevation: 1,
         ),
       ),
-
       darkTheme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: const Color(0xFF60A5FA),
@@ -109,9 +137,7 @@ class BusinessCRM extends StatelessWidget {
           elevation: 1,
         ),
       ),
-
-      themeMode: isDarkMode ? ThemeMode.dark : ThemeMode.light,
-
+      themeMode: themeMode,
       home: AuthGate(
         authenticatedView: const DashboardScreen(),
       ),
@@ -160,6 +186,399 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // --------------------------------------------------
+  // CURRENT USER DETAILS
+  // --------------------------------------------------
+
+  User? get currentUser => FirebaseAuth.instance.currentUser;
+
+  String get currentUserName {
+    final user = currentUser;
+    final name = user?.displayName?.trim() ?? '';
+
+    if (name.isNotEmpty) {
+      return name;
+    }
+
+    final email = user?.email ?? '';
+
+    if (email.contains('@')) {
+      return email.split('@').first;
+    }
+
+    return 'User';
+  }
+
+  String get currentUserEmail {
+    return currentUser?.email ?? 'No email available';
+  }
+
+  String get userInitial {
+    final name = currentUserName.trim();
+
+    if (name.isNotEmpty) {
+      return name.substring(0, 1).toUpperCase();
+    }
+
+    return 'U';
+  }
+
+  // --------------------------------------------------
+  // PROFILE AVATAR
+  // --------------------------------------------------
+
+  Widget buildProfileAvatar(ThemeData theme, {double size = 43}) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFF059669),
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: theme.colorScheme.surface,
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.12),
+                blurRadius: 7,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              userInitial,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: size * 0.46,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          right: 0,
+          bottom: 0,
+          child: Container(
+            width: 12,
+            height: 12,
+            decoration: BoxDecoration(
+              color: const Color(0xFF16C784),
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: theme.colorScheme.surface,
+                width: 2,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
+  // PROFILE INFORMATION DIALOG
+  // --------------------------------------------------
+
+  void _openMyProfile() {
+    final theme = Theme.of(context);
+
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: theme.colorScheme.surface,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              buildProfileAvatar(theme, size: 65),
+              const SizedBox(height: 16),
+              Text(
+                currentUserName,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 19,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                currentUserEmail,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  fontSize: 13,
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Divider(),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Icon(
+                    Icons.verified_user_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text('Authenticated Firebase account'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // --------------------------------------------------
+  // HELP AND SUPPORT
+  // --------------------------------------------------
+
+  void _openHelpSupport() {
+    showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Row(
+            children: [
+              Icon(Icons.help_outline),
+              SizedBox(width: 10),
+              Text('Help & Support'),
+            ],
+          ),
+          content: const Text(
+            'Need assistance using NEXORA Business CRM? '
+            'Please contact your application administrator '
+            'for support.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Close'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  // --------------------------------------------------
+  // LOGOUT
+  // --------------------------------------------------
+
+  Future<void> _logout() async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: const Text('Logout'),
+          content: const Text(
+            'Are you sure you want to logout from NEXORA?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, false);
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(dialogContext, true);
+              },
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFFDC2626),
+              ),
+              child: const Text('Logout'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (shouldLogout != true) return;
+
+    try {
+      await FirebaseAuth.instance.signOut();
+    } catch (error) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Logout failed: $error'),
+          backgroundColor: Colors.red.shade700,
+        ),
+      );
+    }
+  }
+
+  // --------------------------------------------------
+  // PROFILE DROPDOWN MENU
+  // --------------------------------------------------
+
+  Widget buildProfileMenu(ThemeData theme) {
+    return PopupMenuButton<String>(
+      tooltip: 'Profile menu',
+      position: PopupMenuPosition.under,
+      offset: const Offset(0, 10),
+      elevation: 12,
+      color: theme.colorScheme.surface,
+      surfaceTintColor: Colors.transparent,
+      constraints: const BoxConstraints(
+        minWidth: 230,
+        maxWidth: 270,
+      ),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
+      onSelected: (value) {
+        switch (value) {
+          case 'profile':
+            _openMyProfile();
+            break;
+          case 'settings':
+            selectPage(6);
+            break;
+          case 'help':
+            _openHelpSupport();
+            break;
+          case 'logout':
+            _logout();
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem<String>(
+          enabled: false,
+          height: 76,
+          child: Row(
+            children: [
+              buildProfileAvatar(theme, size: 42),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      currentUserName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurface,
+                        fontSize: 13,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      currentUserEmail,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PopupMenuDivider(height: 1),
+        PopupMenuItem<String>(
+          value: 'profile',
+          child: _profileMenuItem(
+            theme,
+            Icons.person_outline_rounded,
+            'My Profile',
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'settings',
+          child: _profileMenuItem(
+            theme,
+            Icons.settings_outlined,
+            'Settings',
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'help',
+          child: _profileMenuItem(
+            theme,
+            Icons.help_outline_rounded,
+            'Help & Support',
+          ),
+        ),
+        const PopupMenuDivider(height: 1),
+        PopupMenuItem<String>(
+          value: 'logout',
+          child: _profileMenuItem(
+            theme,
+            Icons.logout_rounded,
+            'Logout',
+            color: const Color(0xFFDC2626),
+          ),
+        ),
+      ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: 5,
+          vertical: 3,
+        ),
+        child: buildProfileAvatar(theme),
+      ),
+    );
+  }
+
+  Widget _profileMenuItem(
+    ThemeData theme,
+    IconData icon,
+    String label, {
+    Color? color,
+  }) {
+    return Row(
+      children: [
+        Icon(
+          icon,
+          size: 19,
+          color: color ?? theme.colorScheme.onSurfaceVariant,
+        ),
+        const SizedBox(width: 12),
+        Text(
+          label,
+          style: TextStyle(
+            color: color ?? theme.colorScheme.onSurface,
+            fontSize: 13,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // --------------------------------------------------
   // PAGE NAVIGATION
   // --------------------------------------------------
 
@@ -167,25 +586,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
     switch (selectedIndex) {
       case 0:
         return const DashboardOverview();
-
       case 1:
         return const CustomersScreen();
-
       case 2:
         return const OrganizationsScreen();
-
       case 3:
         return const LeadsScreen();
-
       case 4:
         return const TasksScreen();
-
       case 5:
         return const ReportsScreen();
-
       case 6:
         return const SettingsScreen();
-
       default:
         return const Center(
           child: Text('Page Not Found'),
@@ -204,7 +616,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Column(
       children: [
         const SizedBox(height: 25),
-
         Text(
           'MAIN MENU',
           style: TextStyle(
@@ -212,12 +623,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-
         const SizedBox(height: 20),
-
         for (int i = 0; i < menuTitles.length; i++)
-          // FIX: Give each ListTile its own Material surface.
-          // This prevents the ColoredBox/ListTile assertion.
           Material(
             color: Colors.transparent,
             child: ListTile(
@@ -227,7 +634,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ? primaryColor
                     : theme.colorScheme.onSurfaceVariant,
               ),
-
               title: Text(
                 menuTitles[i],
                 style: TextStyle(
@@ -239,14 +645,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       : FontWeight.normal,
                 ),
               ),
-
               selected: selectedIndex == i,
-
               selectedTileColor:
                   theme.colorScheme.primaryContainer.withValues(
                 alpha: 0.35,
               ),
-
               onTap: () {
                 selectPage(i);
 
@@ -280,12 +683,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: buildMenu(true),
                   ),
                 ),
-
           appBar: AppBar(
             backgroundColor: theme.colorScheme.surface,
             foregroundColor: theme.colorScheme.onSurface,
             elevation: 0,
-
             title: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -310,9 +711,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     },
                   ),
                 ),
-
                 const SizedBox(width: 10),
-
                 const Text(
                   'NEXORA',
                   style: TextStyle(
@@ -324,7 +723,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ],
             ),
-
             actions: [
               IconButton(
                 onPressed: () {
@@ -338,28 +736,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Icons.notifications_outlined,
                 ),
               ),
-
               const SizedBox(width: 10),
-
-              IconButton(
-                tooltip: 'Open Profile',
-                onPressed: () {
-                  selectPage(6);
-                },
-                icon: CircleAvatar(
-                  backgroundColor:
-                      theme.colorScheme.primaryContainer,
-                  child: Icon(
-                    Icons.person,
-                    color: theme.colorScheme.onPrimaryContainer,
-                  ),
-                ),
-              ),
-
+              buildProfileMenu(theme),
               const SizedBox(width: 20),
             ],
           ),
-
           body: Row(
             children: [
               if (isWide)
@@ -368,7 +749,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   color: theme.colorScheme.surface,
                   child: buildMenu(false),
                 ),
-
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(24),
@@ -551,7 +931,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
         customers = results[0];
         leads = results[1];
         tasks = results[2];
-
         isLoading = false;
         loadError = null;
       });
@@ -560,7 +939,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
 
       setState(() {
         isLoading = false;
-
         loadError = error
             .toString()
             .replaceFirst('Exception: ', '');
@@ -591,7 +969,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
               color: color,
               size: 30,
             ),
-
             Text(
               value,
               style: const TextStyle(
@@ -599,7 +976,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             Text(
               title,
               style: TextStyle(
@@ -703,7 +1079,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
 
     for (final task in tasks) {
       final status = task['status'] ?? 'Updated';
-
       final title = task['title'] ??
           task['task_title'] ??
           'Task';
@@ -762,9 +1137,7 @@ class _DashboardOverviewState extends State<DashboardOverview> {
               size: 44,
               color: Colors.orange,
             ),
-
             const SizedBox(height: 12),
-
             const Text(
               'Unable to load dashboard data',
               style: TextStyle(
@@ -772,16 +1145,12 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               loadError ?? 'An unexpected error occurred.',
               textAlign: TextAlign.center,
             ),
-
             const SizedBox(height: 16),
-
             ElevatedButton.icon(
               onPressed: loadDashboardData,
               icon: const Icon(Icons.refresh),
@@ -828,16 +1197,13 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 8),
-
             Text(
               'Welcome back! Here is your business summary.',
               style: TextStyle(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
-
             if (loadError != null) ...[
               const SizedBox(height: 12),
               Text(
@@ -848,7 +1214,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                 ),
               ),
             ],
-
             const SizedBox(height: 25),
 
             // LIVE STATISTICS GRID
@@ -877,7 +1242,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                       Icons.people,
                       _blue,
                     ),
-
                     statCard(
                       context,
                       'Total Leads',
@@ -885,7 +1249,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                       Icons.person_search,
                       _orange,
                     ),
-
                     statCard(
                       context,
                       'Total Sales',
@@ -893,7 +1256,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                       Icons.currency_rupee,
                       _green,
                     ),
-
                     statCard(
                       context,
                       'Pending Tasks',
@@ -920,9 +1282,7 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                       color: Colors.green,
                       size: 28,
                     ),
-
                     const SizedBox(width: 12),
-
                     Expanded(
                       child: Column(
                         crossAxisAlignment:
@@ -935,9 +1295,7 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                                   .onSurfaceVariant,
                             ),
                           ),
-
                           const SizedBox(height: 4),
-
                           Text(
                             completedTasks.toString(),
                             style: const TextStyle(
@@ -948,7 +1306,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                         ],
                       ),
                     ),
-
                     Text(
                       '${tasks.length} Total Tasks',
                       style: TextStyle(
@@ -972,7 +1329,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                 fontWeight: FontWeight.bold,
               ),
             ),
-
             const SizedBox(height: 15),
 
             Card(
@@ -999,7 +1355,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                             recentActivities[i]['icon']
                                 as IconData,
                           ),
-
                           if (i != recentActivities.length - 1)
                             const Divider(height: 1),
                         ],

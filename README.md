@@ -1,3 +1,4 @@
+
 # Business CRM Mobile Application
 
 A cross-platform Business Customer Relationship Management (CRM) application developed using Flutter, Firebase Authentication, PHP and MySQL. The application helps businesses manage customers, leads, organizations, tasks and business activities through a centralized mobile interface.
@@ -67,10 +68,7 @@ The application integrates a Flutter frontend with a PHP backend API and a MySQL
 
 The application follows a frontend-backend-database architecture.
 
-<<<<<<< HEAD
-=======
 ```text
->>>>>>> 7a28862 (Update Business CRM application)
 Flutter Mobile Application
           |
           | HTTP Requests
@@ -81,23 +79,17 @@ Flutter Mobile Application
           | Database Queries
           |
           v
-      MySQL Database
+     MySQL Database
 
 Firebase Authentication
           |
           v
      User Verification
-<<<<<<< HEAD
-
-## Project Structure
-
-=======
 ```
 
 ## Project Structure
 
 ```text
->>>>>>> 7a28862 (Update Business CRM application)
 business_crm/
 │
 ├── lib/
@@ -115,10 +107,7 @@ business_crm/
 ├── pubspec.lock
 ├── analysis_options.yaml
 └── README.md
-<<<<<<< HEAD
-=======
 ```
->>>>>>> 7a28862 (Update Business CRM application)
 
 ## Installation and Setup
 
@@ -137,17 +126,6 @@ Install the following tools:
 
 ### Step 1: Clone the Repository
 
-<<<<<<< HEAD
-git clone https://github.com/J-KARTHIK-0205/business-crm.git
-
-### Step 2: Open the Project
-
-cd business-crm
-
-### Step 3: Install Dependencies
-
-flutter pub get
-=======
 ```bash
 git clone https://github.com/J-KARTHIK-0205/business-crm.git
 ```
@@ -163,11 +141,10 @@ cd business-crm
 ```bash
 flutter pub get
 ```
->>>>>>> 7a28862 (Update Business CRM application)
 
 ### Step 4: Configure Firebase
 
-Configure Firebase for your own development environment.
+Configure Firebase for your development environment.
 
 Ensure that the appropriate Firebase project configuration files are available locally. Never commit service-account private keys or other secret credentials.
 
@@ -181,17 +158,13 @@ Configure the MySQL database connection in the backend's local configuration fil
 
 ### Step 6: Run the Application
 
-<<<<<<< HEAD
-flutter run
-=======
 ```bash
 flutter run
 ```
->>>>>>> 7a28862 (Update Business CRM application)
 
 ## Database
 
-Database Name: `business_crm`
+**Database Name:** `business_crm`
 
 The MySQL database contains the following tables:
 
@@ -210,12 +183,15 @@ The database backup can be maintained separately as `business_crm.sql`.
 
 The Flutter application communicates with the PHP backend using HTTP requests.
 
-Example local API addresses:
+Example local API base addresses:
 
-- Web: `http://localhost/business_crm_api`
-- Android Emulator: `http://192.168.31.8/business_crm_api`
+| Platform | API Base URL |
+|---|---|
+| Flutter Web | `http://localhost/business_crm_api/api` |
+| Android Emulator | `http://10.0.2.2/business_crm_api/api` |
+| Physical Android Device | `http://YOUR_COMPUTER_IP/business_crm_api/api` |
 
-For physical Android devices, configure the backend URL using your computer's local network IP address.
+For a physical Android device, replace `YOUR_COMPUTER_IP` with your computer's local network IP address. Ensure that the phone and computer are connected to the same network and that the backend is accessible.
 
 For production deployment, host the backend and database on a properly secured server and use HTTPS.
 
@@ -248,15 +224,10 @@ The following development and testing activities have been carried out:
 - Additional CRM automation features.
 
 ## Author
-<<<<<<< HEAD
+
 **J Karthik**
+
 B.E – Computer Science and Engineering (Artificial Intelligence)
-=======
-
-**J Karthik**
-
-B.Tech – Computer Science and Engineering (Artificial Intelligence)
->>>>>>> 7a28862 (Update Business CRM application)
 
 ## License
 

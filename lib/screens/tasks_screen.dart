@@ -60,7 +60,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   String get baseUrl {
     if (kIsWeb || defaultTargetPlatform == TargetPlatform.windows) {
-      return 'http://localhost/business_crm_api/api';
+    return 'http://localhost/business_crm_api/api';
     }
 
     return 'http://192.168.31.8/business_crm_api/api';
