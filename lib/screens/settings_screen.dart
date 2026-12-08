@@ -189,6 +189,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  // TEMPORARY: GENERATE A FRESH FIREBASE ID TOKEN FOR POSTMAN
+
+  Future<void> generateFirebaseToken() async {
+    try {
+      final currentUser = auth.currentUser;
+
+      if (currentUser == null) {
+        showMessage('Please sign in first.');
+        return;
+      }
+
+      final token = await currentUser.getIdToken(true);
+
+      if (token == null || token.isEmpty) {
+        showMessage('Unable to generate Firebase token.');
+        return;
+      }
+
+      debugPrint('========== FRESH FIREBASE ID TOKEN ==========');
+      debugPrint(token);
+      debugPrint('==============================================');
+
+      showMessage(
+        'Fresh Firebase token generated. Check Debug Console.',
+      );
+    } catch (e) {
+      showMessage('Token generation failed: $e');
+    }
+  }
+
   // SAVE PROFILE FOR CURRENT USER
 
   Future<void> saveProfile(
@@ -1037,6 +1067,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       },
                     ),
                   ],
+                ),
+              ),
+
+              // TEMPORARY FIREBASE TOKEN TESTING
+
+              sectionTitle('Developer Testing'),
+
+              settingsCard(
+                child: ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.vpn_key,
+                    color: accentColor,
+                  ),
+                  title: Text(
+                    'Generate Firebase ID Token',
+                    style: TextStyle(
+                      color: primaryText,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Generate a fresh token for Postman API testing.',
+                    style: TextStyle(
+                      color: secondaryText,
+                      fontSize: 12,
+                    ),
+                  ),
+                  trailing: Icon(
+                    Icons.arrow_forward_ios,
+                    size: 15,
+                    color: secondaryText,
+                  ),
+                  onTap: generateFirebaseToken,
                 ),
               ),
 

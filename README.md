@@ -13,6 +13,7 @@ The application integrates a Flutter frontend with a PHP backend API and a MySQL
 
 | Technology | Purpose |
 |---|---|
+
 | Flutter | Mobile application development |
 | Dart | Application programming language |
 | Firebase Authentication | User authentication |
@@ -26,39 +27,47 @@ The application integrates a Flutter frontend with a PHP backend API and a MySQL
 ## Application Modules
 
 ### 1. Dashboard
+
 - Displays an overview of CRM activities.
 - Shows customer, lead and task information.
 - Provides dashboard data synchronization.
 
 ### 2. Customer Management
+
 - Add new customers.
 - View customer records.
 - Update customer information.
 - Delete customer records.
 
 ### 3. Lead Management
+
 - Manage business leads.
 - View and update lead information.
 - Track lead status.
 - Convert qualified leads into customers.
 
 ### 4. Organization Management
+
 - Manage organization information.
 - View and maintain organization records.
 
 ### 5. Task Management
+
 - Create and manage tasks.
 - Track pending and completed tasks.
 
 ### 6. Reports
+
 - View business-related reports and summaries.
 
 ### 7. Settings and Profile
+
 - Manage user profile information.
 - Configure application preferences.
 - Support light and dark themes.
 
 ### 8. Authentication
+
 - User registration.
 - User login.
 - Forgot password functionality.

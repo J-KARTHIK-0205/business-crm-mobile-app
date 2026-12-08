@@ -778,7 +778,6 @@ class DashboardOverview extends StatefulWidget {
 class _DashboardOverviewState extends State<DashboardOverview> {
   static const Color _blue = Colors.blue;
   static const Color _orange = Colors.orange;
-  static const Color _green = Colors.green;
   static const Color _purple = Colors.purple;
 
   bool isLoading = true;
@@ -1217,11 +1216,12 @@ class _DashboardOverviewState extends State<DashboardOverview> {
             const SizedBox(height: 25),
 
             // LIVE STATISTICS GRID
+            // Total Sales card removed.
 
             LayoutBuilder(
               builder: (context, box) {
                 final columns = box.maxWidth > 900
-                    ? 4
+                    ? 3
                     : box.maxWidth > 500
                         ? 2
                         : 1;
@@ -1248,13 +1248,6 @@ class _DashboardOverviewState extends State<DashboardOverview> {
                       leads.length.toString(),
                       Icons.person_search,
                       _orange,
-                    ),
-                    statCard(
-                      context,
-                      'Total Sales',
-                      'Not tracked',
-                      Icons.currency_rupee,
-                      _green,
                     ),
                     statCard(
                       context,
